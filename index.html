@@ -1322,7 +1322,7 @@
             <!-- Rate Status Banner (for no selection or 2027 rates) -->
             <div id="rateStatusBanner" class="card" style="background: #fff9e6; border: 2px solid #ff9800; color: #333; margin-bottom: 20px; display: block;">
                 <div style="color: #666; font-weight: 600;">
-                    ⚠️ Please select a Rate Version to continue
+                    Please select a Rate Version to continue
                 </div>
             </div>
             
@@ -1639,7 +1639,7 @@
                 if (statusBanner) statusBanner.style.display = 'block';
                 statusBanner.innerHTML = `
                     <div style="color: #666; font-weight: 600;">
-                        ⚠️ Please select a Rate Version to continue
+                        Please select a Rate Version to continue
                     </div>
                 `;
                 selector.style.borderColor = '#ff9800';
@@ -1655,7 +1655,6 @@
                     warningBanner.style.display = 'block';
                     warningBanner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 15px;">
-                            <div style="font-size: 20px;">⚠️</div>
                             <div>
                                 <strong>WARNING: OLD RATES ACTIVE</strong>
                                 <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 0.95em;">
@@ -1675,7 +1674,6 @@
                     statusBanner.style.display = 'block';
                     statusBanner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 15px; color: #2e7d32;">
-                            <div style="font-size: 20px;">✓</div>
                             <div>
                                 <strong>2027 RATES ACTIVE</strong>
                                 <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 0.95em;">
@@ -1834,17 +1832,27 @@
                 return;
             }
             
+            if (currentRateVersion === '') {
+                alert('Please select a Rate Version first (Old Rate or 2027 Rate)');
+                return;
+            }
+            
             const selectedItemsList = items.filter(item => selectedItems.includes(item.id));
+            const rateLabel = currentRateVersion === 'old' ? 'Old Rate' : '2027 Rate';
             
             // Static filename: SolesOfCochin_RentalCatalog
             const fileName = 'SolesOfCochin_RentalCatalog.txt';
             
-            let txtContent = 'ITEMS PRICE LIST\n\n';
+            let txtContent = 'SOLES OF COCHIN - ITEMS PRICE LIST\n';
+            txtContent += 'Rate Version: ' + rateLabel + '\n\n';
             
             selectedItemsList.forEach((item, index) => {
-                txtContent += `${index + 1}. ${item.name}\n`;
-                txtContent += `   Rent per Day      : ${Math.round(parseFloat(item.rentPerDay))}\n`;
-                txtContent += `   Damage Cost       : ${Math.round(parseFloat(item.damageCost))}\n\n`;
+                const rentRate = getRentRate(item);
+                const damageRate = getDamageRate(item);
+                
+                txtContent += (index + 1) + '. ' + item.name + '\n';
+                txtContent += 'Rent per Day       : ' + Math.round(rentRate) + '\n';
+                txtContent += 'Damage Cost        : ' + Math.round(damageRate) + '\n\n';
             });
             
             // Create blob and download
@@ -1860,7 +1868,7 @@
             
             // Close dropdown
             document.getElementById('exportDropdown').classList.remove('show');
-            alert(`✅ Exported ${selectedItemsList.length} items as TXT`);
+            alert(`Exported ${selectedItemsList.length} items as TXT`);
         }
         
         // Export selected items as PDF (Table Format)
@@ -1870,10 +1878,16 @@
                 return;
             }
             
+            if (currentRateVersion === '') {
+                alert('Please select a Rate Version first (Old Rate or 2027 Rate)');
+                return;
+            }
+            
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
             
             const selectedItemsList = items.filter(item => selectedItems.includes(item.id));
+            const rateLabel = currentRateVersion === 'old' ? 'Old Rate' : '2027 Rate';
             
             // Static filename: SolesOfCochin_RentalCatalog
             const pdfFileName = 'SolesOfCochin_RentalCatalog.pdf';
@@ -1888,10 +1902,10 @@
             doc.setFontSize(14);
             doc.setTextColor(51, 51, 51);
             doc.setFont(undefined, 'bold');
-            doc.text('ITEMS PRICE LIST', pageWidth / 2, yPosition, { align: 'center' });
+            doc.text('SOLES OF COCHIN – ITEMS PRICE LIST', pageWidth / 2, yPosition, { align: 'center' });
             yPosition += 12;
             
-            // Table dimensions
+            // Table dimensions - 4 columns for selected rate only
             const colWidths = {
                 no: 15,
                 name: 80,
@@ -1902,27 +1916,33 @@
             const tableStartX = margin;
             const tableStartY = yPosition;
             
-            // Draw table header
+            // Draw table header with color based on rate version
             doc.setFontSize(10);
             doc.setFont(undefined, 'bold');
             doc.setTextColor(255, 255, 255);
-            doc.setFillColor(102, 126, 234);
+            
+            if (currentRateVersion === 'old') {
+                doc.setFillColor(180, 0, 0);
+            } else {
+                doc.setFillColor(50, 120, 50);
+            }
             
             // Header background
             doc.rect(tableStartX, tableStartY, contentWidth, 8, 'F');
             
             // Header text
+            doc.setFontSize(9);
             doc.text('NO.', tableStartX + 3, tableStartY + 6);
             doc.text('ITEM NAME', tableStartX + colWidths.no + 3, tableStartY + 6);
             doc.text('RENT/DAY', tableStartX + colWidths.no + colWidths.name + 3, tableStartY + 6);
             doc.text('DAMAGE COST', tableStartX + colWidths.no + colWidths.name + colWidths.rent + 3, tableStartY + 6);
             
-            yPosition += 10;
+            yPosition += 12;
             
             // Draw table rows
             doc.setFont(undefined, 'normal');
             doc.setTextColor(51, 51, 51);
-            doc.setFontSize(9);
+            doc.setFontSize(8);
             
             selectedItemsList.forEach((item, index) => {
                 // Check if we need new page
@@ -1934,20 +1954,23 @@
                 // Alternate row colors
                 if (index % 2 === 0) {
                     doc.setFillColor(245, 245, 245);
-                    doc.rect(tableStartX, yPosition, contentWidth, 8, 'F');
+                    doc.rect(tableStartX, yPosition, contentWidth, 7, 'F');
                 }
                 
                 // Row borders
                 doc.setDrawColor(200, 200, 200);
                 doc.line(tableStartX, yPosition, tableStartX + contentWidth, yPosition);
                 
-                // Row data
-                doc.text((index + 1).toString(), tableStartX + 3, yPosition + 6);
-                doc.text(item.name, tableStartX + colWidths.no + 3, yPosition + 6);
-                doc.text(Math.round(parseFloat(item.rentPerDay)).toString(), tableStartX + colWidths.no + colWidths.name + 3, yPosition + 6);
-                doc.text(Math.round(parseFloat(item.damageCost)).toString(), tableStartX + colWidths.no + colWidths.name + colWidths.rent + 3, yPosition + 6);
+                // Row data - use current selected rates
+                const rentRate = Math.round(getRentRate(item));
+                const damageRate = Math.round(getDamageRate(item));
                 
-                yPosition += 8;
+                doc.text((index + 1).toString(), tableStartX + 2, yPosition + 5);
+                doc.text(item.name, tableStartX + colWidths.no + 2, yPosition + 5);
+                doc.text(rentRate.toString(), tableStartX + colWidths.no + colWidths.name + 2, yPosition + 5);
+                doc.text(damageRate.toString(), tableStartX + colWidths.no + colWidths.name + colWidths.rent + 3, yPosition + 5);
+                
+                yPosition += 7;
             });
             
             // Draw bottom border
@@ -1959,7 +1982,7 @@
             
             // Close dropdown
             document.getElementById('exportDropdown').classList.remove('show');
-            alert(`✅ Exported ${selectedItemsList.length} items as PDF`);
+            alert(`Exported ${selectedItemsList.length} items as PDF`);
         }
         
         // Add item
@@ -2128,7 +2151,7 @@
             
             // Check if rate version is selected
             if (currentRateVersion === '') {
-                document.getElementById('selectError').textContent = '❌ Please select a Rate Version first (Old Rate or 2027 Rate)';
+                document.getElementById('selectError').textContent = '[ERROR] Please select a Rate Version first (Old Rate or 2027 Rate)';
                 document.getElementById('selectError').classList.add('show');
                 return;
             }
@@ -2180,8 +2203,8 @@
                 rateVersion: currentRateVersion  // Store which rate version was used
             });
             
-            const rateLabel = currentRateVersion === 'old' ? '⚠️ Old Rates' : '✓ 2027 Rates';
-            alert('✅ Item added to bill using ' + rateLabel + '!');
+            const rateLabel = currentRateVersion === 'old' ? 'Old Rates' : '2027 Rates';
+            alert('Item added to bill using ' + rateLabel + '!');
             
             saveCartToStorage(); // Save to localStorage
             
@@ -2231,9 +2254,6 @@
                     ${billingAddress ? `<p style="margin: 5px 0; color: #666; font-size: 13px; white-space: pre-wrap;"><strong>Address:</strong> ${billingAddress}</p>` : ''}
                     <p style="margin: 5px 0; color: #666; font-size: 13px;"><strong>Bill No:</strong> ${billNumber}</p>
                     <p style="margin: 5px 0; color: #666; font-size: 13px;"><strong>Date:</strong> ${billDate} | <strong>Time:</strong> ${billTime}</p>
-                    <p style="margin: 5px 0; color: ${currentRateVersion === 'old' ? '#d32f2f' : '#2e7d32'}; font-size: 13px; font-weight: 600;">
-                        <strong>Rate Version:</strong> ${currentRateVersion === 'old' ? '⚠️ Old Rates' : '✓ 2027 Rates'}
-                    </p>
                 </div>
                 <table>
                     <thead>
@@ -2255,14 +2275,13 @@
             let grandTotal = 0;
             
             cart.forEach(cartItem => {
-                const rateLabel = cartItem.rateVersion === 'old' ? '(Old)' : '(2027)';
                 html += `
                     <tr>
                         <td>${cartItem.itemName}</td>
                         <td>${cartItem.quantityTaken}</td>
                         <td>${cartItem.quantityLost}</td>
-                        <td>${cartItem.rentPerDay.toFixed(2)} ${rateLabel}</td>
-                        <td>${cartItem.damageCost.toFixed(2)} ${rateLabel}</td>
+                        <td>${cartItem.rentPerDay.toFixed(2)}</td>
+                        <td>${cartItem.damageCost.toFixed(2)}</td>
                         <td>${cartItem.rentCost.toFixed(2)}</td>
                         <td>${cartItem.damageCostTotal.toFixed(2)}</td>
                         <td>${cartItem.total.toFixed(2)}</td>
@@ -2275,7 +2294,7 @@
             html += `
                     </tbody>
                 </table>
-                <div style="padding: 15px 0; text-align: right;">
+                <div style="border-top: 2px solid #333; padding: 10px 0 0 0; text-align: right;">
                     <p style="margin: 0; color: #666; font-size: 13px;">
                         <strong>Items Subtotal:</strong> <span style="font-weight: 600; color: #333;">₹ ${grandTotal.toFixed(2)}</span>
                     </p>

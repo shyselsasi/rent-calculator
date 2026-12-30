@@ -1233,14 +1233,32 @@
                 <input type="text" id="editItemName" placeholder="Item name">
             </div>
             
-            <div class="form-group">
-                <label for="editRentPerDay">Rent per Day (₹)</label>
-                <input type="number" id="editRentPerDay" placeholder="0" min="0" step="0.01">
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 12px; font-weight: 600; color: #333;">OLD RATES:</label>
+                
+                <div class="form-group">
+                    <label for="editOldRentPerDay">Old Rent per Day (₹)</label>
+                    <input type="number" id="editOldRentPerDay" placeholder="0" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editOldDamageCost">Old Damage Cost (₹)</label>
+                    <input type="number" id="editOldDamageCost" placeholder="0" min="0" step="0.01">
+                </div>
             </div>
             
-            <div class="form-group">
-                <label for="editDamageCost">Damage Cost (₹)</label>
-                <input type="number" id="editDamageCost" placeholder="0" min="0" step="0.01">
+            <div style="background: #e8f5e9; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 12px; font-weight: 600; color: #333;">2027 RATES:</label>
+                
+                <div class="form-group">
+                    <label for="editNewRentPerDay">New Rent per Day (₹)</label>
+                    <input type="number" id="editNewRentPerDay" placeholder="0" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editNewDamageCost">New Damage Cost (₹)</label>
+                    <input type="number" id="editNewDamageCost" placeholder="0" min="0" step="0.01">
+                </div>
             </div>
             
             <div class="modal-buttons">
@@ -1280,6 +1298,34 @@
         </div>
         
         <div class="content">
+            <!-- Rate Selector -->
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+                    <div>
+                        <h3 style="margin: 0 0 8px 0; font-size: 1.1em;">Select Rate Version</h3>
+                        <p style="margin: 0; opacity: 0.9; font-size: 0.95em;">Choose between old rates or 2027 updated rates</p>
+                    </div>
+                    <div>
+                        <select id="rateVersionSelector" onchange="changeRateVersion(this.value)" style="background: white; color: #333; padding: 10px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; border: 2px solid #ff9800; transition: all 0.3s ease;">
+                            <option value="">-- Select Rate Version --</option>
+                            <option value="old">Old Rate</option>
+                            <option value="2027">2027 Rate</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rate Warning Banner (for Old Rates) -->
+            <div id="rateWarningBanner" class="card" style="background: #fff3cd; border: 2px solid #ff9800; color: #333; margin-bottom: 20px; display: none;">
+            </div>
+            
+            <!-- Rate Status Banner (for no selection or 2027 rates) -->
+            <div id="rateStatusBanner" class="card" style="background: #fff9e6; border: 2px solid #ff9800; color: #333; margin-bottom: 20px; display: block;">
+                <div style="color: #666; font-weight: 600;">
+                    ⚠️ Please select a Rate Version to continue
+                </div>
+            </div>
+            
             <!-- Configure Items Section -->
             <div class="card">
                 <div class="section-header">
@@ -1544,18 +1590,18 @@
         
         // Default items - will be used only if localStorage is empty
         const DEFAULT_ITEMS = [
-            { id: 1, name: 'Dish for Salt', rentPerDay: 20, damageCost: 60 },
-            { id: 2, name: 'Jugs', rentPerDay: 35, damageCost: 120 },
-            { id: 3, name: 'Mile Markers', rentPerDay: 300, damageCost: 5000 },
-            { id: 4, name: 'Plastic Buckets', rentPerDay: 30, damageCost: 100 },
-            { id: 5, name: 'Plastic cups(Green)', rentPerDay: 4, damageCost: 20 },
-            { id: 6, name: 'Plastic cups(Orange)', rentPerDay: 4, damageCost: 20 },
-            { id: 7, name: 'Traffic Battons', rentPerDay: 100, damageCost: 472 },
-            { id: 8, name: 'Traffic Cones(Small)', rentPerDay: 50, damageCost: 300 },
-            { id: 9, name: 'Traffic Cones (Large)', rentPerDay: 50, damageCost: 500 },
-            { id: 10, name: 'Traffic Jackets', rentPerDay: 35, damageCost: 95 },
-            { id: 11, name: 'Trays', rentPerDay: 30, damageCost: 160 },
-            { id: 12, name: 'Water Dispensers', rentPerDay: 30, damageCost: 150 }
+            { id: 1, name: 'Dish for Salt', oldRentPerDay: 20, newRentPerDay: 25, oldDamageCost: 60, newDamageCost: 75 },
+            { id: 2, name: 'Jugs', oldRentPerDay: 35, newRentPerDay: 45, oldDamageCost: 120, newDamageCost: 145 },
+            { id: 3, name: 'Mile Markers', oldRentPerDay: 300, newRentPerDay: 360, oldDamageCost: 5000, newDamageCost: 6000 },
+            { id: 4, name: 'Plastic Buckets', oldRentPerDay: 30, newRentPerDay: 40, oldDamageCost: 100, newDamageCost: 120 },
+            { id: 5, name: 'Plastic cups(Green)', oldRentPerDay: 4, newRentPerDay: 5, oldDamageCost: 20, newDamageCost: 25 },
+            { id: 6, name: 'Plastic cups(Orange)', oldRentPerDay: 4, newRentPerDay: 5, oldDamageCost: 20, newDamageCost: 25 },
+            { id: 7, name: 'Traffic Battons', oldRentPerDay: 100, newRentPerDay: 120, oldDamageCost: 472, newDamageCost: 570 },
+            { id: 8, name: 'Traffic Cones(Small)', oldRentPerDay: 50, newRentPerDay: 60, oldDamageCost: 300, newDamageCost: 360 },
+            { id: 9, name: 'Traffic Cones (Large)', oldRentPerDay: 50, newRentPerDay: 70, oldDamageCost: 500, newDamageCost: 600 },
+            { id: 10, name: 'Traffic Jackets', oldRentPerDay: 35, newRentPerDay: 60, oldDamageCost: 95, newDamageCost: 115 },
+            { id: 11, name: 'Trays', oldRentPerDay: 30, newRentPerDay: 40, oldDamageCost: 160, newDamageCost: 210 },
+            { id: 12, name: 'Water Dispensers', oldRentPerDay: 30, newRentPerDay: 40, oldDamageCost: 150, newDamageCost: 180 }
         ];
         
         let items = [];
@@ -1565,6 +1611,87 @@
         let selectedItems = []; // Track selected items for export
         let extraCharges = []; // Track extra charges
         let chargeNextId = 1;
+        let currentRateVersion = ''; // Track which rate version is active: '' (not selected), 'old', or '2027'
+        
+        // Helper functions to get current rates based on selected version
+        function getRentRate(item) {
+            return currentRateVersion === 'old' ? item.oldRentPerDay : item.newRentPerDay;
+        }
+        
+        function getDamageRate(item) {
+            return currentRateVersion === 'old' ? item.oldDamageCost : item.newDamageCost;
+        }
+        
+        function getRateLabel() {
+            return currentRateVersion === 'old' ? '(Old)' : '(2027)';
+        }
+        
+        // Handle rate version change
+        function changeRateVersion(version) {
+            const selector = document.getElementById('rateVersionSelector');
+            const warningBanner = document.getElementById('rateWarningBanner');
+            const statusBanner = document.getElementById('rateStatusBanner');
+            
+            if (version === '') {
+                // No selection - show placeholder message
+                currentRateVersion = '';
+                if (warningBanner) warningBanner.style.display = 'none';
+                if (statusBanner) statusBanner.style.display = 'block';
+                statusBanner.innerHTML = `
+                    <div style="color: #666; font-weight: 600;">
+                        ⚠️ Please select a Rate Version to continue
+                    </div>
+                `;
+                selector.style.borderColor = '#ff9800';
+                selector.style.borderWidth = '2px';
+                return;
+            }
+            
+            currentRateVersion = version;
+            
+            if (version === 'old') {
+                // Old rate selected - show warning
+                if (warningBanner) {
+                    warningBanner.style.display = 'block';
+                    warningBanner.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="font-size: 20px;">⚠️</div>
+                            <div>
+                                <strong>WARNING: OLD RATES ACTIVE</strong>
+                                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 0.95em;">
+                                    You are using old rates. Items will be charged at outdated pricing.
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }
+                if (statusBanner) statusBanner.style.display = 'none';
+                selector.style.borderColor = '#d32f2f';
+                selector.style.borderWidth = '2px';
+            } else {
+                // 2027 rate selected - show success message
+                if (warningBanner) warningBanner.style.display = 'none';
+                if (statusBanner) {
+                    statusBanner.style.display = 'block';
+                    statusBanner.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 15px; color: #2e7d32;">
+                            <div style="font-size: 20px;">✓</div>
+                            <div>
+                                <strong>2027 RATES ACTIVE</strong>
+                                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 0.95em;">
+                                    You are using updated 2027 rates
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }
+                selector.style.borderColor = '#4caf50';
+                selector.style.borderWidth = '2px';
+            }
+            
+            renderItems();
+            renderTable();
+        }
         
         // Clear errors
         function clearErrors() {
@@ -1605,7 +1732,7 @@
                         <div class="item-info" style="flex: 1;">
                             <div class="item-name" style="font-weight: 600; color: #333; margin-bottom: 5px;">${item.name}</div>
                             <div class="item-details" style="color: #666; font-size: 13px;">
-                                Rent: ₹${parseFloat(item.rentPerDay).toFixed(2)}/day | Damage: ₹${parseFloat(item.damageCost).toFixed(2)}
+                                Rent: ₹${getRentRate(item)}/day | Damage: ₹${getDamageRate(item)} ${getRateLabel()}
                             </div>
                         </div>
                     </div>
@@ -1868,8 +1995,10 @@
             items.push({
                 id: nextId++,
                 name,
-                rentPerDay: rent,
-                damageCost: damage
+                oldRentPerDay: rent,
+                oldDamageCost: damage,
+                newRentPerDay: rent,  // Default to same as old rate
+                newDamageCost: damage  // Default to same as old rate
             });
             
             document.getElementById('itemName').value = '';
@@ -1901,8 +2030,10 @@
             
             editingItemId = id;
             document.getElementById('editItemName').value = item.name;
-            document.getElementById('editRentPerDay').value = item.rentPerDay;
-            document.getElementById('editDamageCost').value = item.damageCost;
+            document.getElementById('editOldRentPerDay').value = item.oldRentPerDay || '';
+            document.getElementById('editOldDamageCost').value = item.oldDamageCost || '';
+            document.getElementById('editNewRentPerDay').value = item.newRentPerDay || '';
+            document.getElementById('editNewDamageCost').value = item.newDamageCost || '';
             
             document.getElementById('editModal').classList.add('show');
             document.getElementById('editItemName').focus();
@@ -1915,21 +2046,33 @@
         
         function saveEditItem() {
             const name = document.getElementById('editItemName').value.trim();
-            const rent = parseFloat(document.getElementById('editRentPerDay').value);
-            const damage = parseFloat(document.getElementById('editDamageCost').value);
+            const oldRent = parseFloat(document.getElementById('editOldRentPerDay').value);
+            const oldDamage = parseFloat(document.getElementById('editOldDamageCost').value);
+            const newRent = parseFloat(document.getElementById('editNewRentPerDay').value);
+            const newDamage = parseFloat(document.getElementById('editNewDamageCost').value);
             
             if (!name) {
                 alert('Please enter an item name');
                 return;
             }
             
-            if (isNaN(rent) || rent < 0) {
-                alert('Please enter a valid rent amount');
+            if (isNaN(oldRent) || oldRent < 0) {
+                alert('Please enter a valid old rent amount');
                 return;
             }
             
-            if (isNaN(damage) || damage < 0) {
-                alert('Please enter a valid damage cost');
+            if (isNaN(oldDamage) || oldDamage < 0) {
+                alert('Please enter a valid old damage cost');
+                return;
+            }
+            
+            if (isNaN(newRent) || newRent < 0) {
+                alert('Please enter a valid new rent amount');
+                return;
+            }
+            
+            if (isNaN(newDamage) || newDamage < 0) {
+                alert('Please enter a valid new damage cost');
                 return;
             }
             
@@ -1937,8 +2080,10 @@
             const itemIndex = items.findIndex(i => i.id === editingItemId);
             if (itemIndex !== -1) {
                 items[itemIndex].name = name;
-                items[itemIndex].rentPerDay = rent;
-                items[itemIndex].damageCost = damage;
+                items[itemIndex].oldRentPerDay = oldRent;
+                items[itemIndex].oldDamageCost = oldDamage;
+                items[itemIndex].newRentPerDay = newRent;
+                items[itemIndex].newDamageCost = newDamage;
             }
             
             saveItemsToStorage(); // Save to localStorage
@@ -1965,8 +2110,8 @@
             
             const item = items.find(i => i.id === itemId);
             if (item) {
-                document.getElementById('displayRentRate').textContent = '₹' + parseFloat(item.rentPerDay).toFixed(2);
-                document.getElementById('displayDamageRate').textContent = '₹' + parseFloat(item.damageCost).toFixed(2);
+                document.getElementById('displayRentRate').textContent = '₹' + getRentRate(item).toFixed(2);
+                document.getElementById('displayDamageRate').textContent = '₹' + getDamageRate(item).toFixed(2);
                 ratesDisplay.style.display = 'block';
             }
             
@@ -1980,6 +2125,13 @@
         // Add to cart
         function addToCart() {
             clearErrors();
+            
+            // Check if rate version is selected
+            if (currentRateVersion === '') {
+                document.getElementById('selectError').textContent = '❌ Please select a Rate Version first (Old Rate or 2027 Rate)';
+                document.getElementById('selectError').classList.add('show');
+                return;
+            }
             
             const itemId = parseInt(document.getElementById('selectedItem').value);
             const quantityTaken = parseInt(document.getElementById('quantityTaken').value) || 0;
@@ -2006,9 +2158,11 @@
             const item = items.find(i => i.id === itemId);
             if (!item) return;
             
+            const rentRate = getRentRate(item);
+            const damageRate = getDamageRate(item);
             const quantityReturned = quantityTaken - quantityLost;
-            const rentCost = quantityReturned * item.rentPerDay;
-            const damageCost = quantityLost * item.damageCost;
+            const rentCost = quantityReturned * rentRate;
+            const damageCost = quantityLost * damageRate;
             const total = rentCost + damageCost;
             
             cart.push({
@@ -2018,12 +2172,16 @@
                 quantityTaken: quantityTaken,
                 quantityLost: quantityLost,
                 quantityReturned: quantityReturned,
-                rentPerDay: item.rentPerDay,
-                damageCost: item.damageCost,
+                rentPerDay: rentRate,
+                damageCost: damageRate,
                 rentCost: rentCost,
                 damageCostTotal: damageCost,
-                total: total
+                total: total,
+                rateVersion: currentRateVersion  // Store which rate version was used
             });
+            
+            const rateLabel = currentRateVersion === 'old' ? '⚠️ Old Rates' : '✓ 2027 Rates';
+            alert('✅ Item added to bill using ' + rateLabel + '!');
             
             saveCartToStorage(); // Save to localStorage
             
@@ -2073,6 +2231,9 @@
                     ${billingAddress ? `<p style="margin: 5px 0; color: #666; font-size: 13px; white-space: pre-wrap;"><strong>Address:</strong> ${billingAddress}</p>` : ''}
                     <p style="margin: 5px 0; color: #666; font-size: 13px;"><strong>Bill No:</strong> ${billNumber}</p>
                     <p style="margin: 5px 0; color: #666; font-size: 13px;"><strong>Date:</strong> ${billDate} | <strong>Time:</strong> ${billTime}</p>
+                    <p style="margin: 5px 0; color: ${currentRateVersion === 'old' ? '#d32f2f' : '#2e7d32'}; font-size: 13px; font-weight: 600;">
+                        <strong>Rate Version:</strong> ${currentRateVersion === 'old' ? '⚠️ Old Rates' : '✓ 2027 Rates'}
+                    </p>
                 </div>
                 <table>
                     <thead>
@@ -2094,13 +2255,14 @@
             let grandTotal = 0;
             
             cart.forEach(cartItem => {
+                const rateLabel = cartItem.rateVersion === 'old' ? '(Old)' : '(2027)';
                 html += `
                     <tr>
                         <td>${cartItem.itemName}</td>
                         <td>${cartItem.quantityTaken}</td>
                         <td>${cartItem.quantityLost}</td>
-                        <td>${cartItem.rentPerDay.toFixed(2)}</td>
-                        <td>${cartItem.damageCost.toFixed(2)}</td>
+                        <td>${cartItem.rentPerDay.toFixed(2)} ${rateLabel}</td>
+                        <td>${cartItem.damageCost.toFixed(2)} ${rateLabel}</td>
                         <td>${cartItem.rentCost.toFixed(2)}</td>
                         <td>${cartItem.damageCostTotal.toFixed(2)}</td>
                         <td>${cartItem.total.toFixed(2)}</td>
